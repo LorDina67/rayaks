@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAYAKS – Risk Analizi Yapan Akıllı Karar Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <style>
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+    --bg:        #07080c;
+    --surface:   rgba(255,255,255,0.03);
+    --border:    rgba(255,255,255,0.07);
+    --accent:    #6d7cff;
+    --accent2:   #a78bfa;
+    --low:       #4ade80;
+    --mid:       #fbbf24;
+    --high:      #f87171;
+    --text:      #f4f4f5;
+    --muted:     #71717a;
+    --card-r:    20px;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content:'';
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity:.45;
+}
+
+.navbar {
+    background: rgba(7,8,12,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top:0; z-index:200;
+}
+.navbar-container {
+    max-width:1320px; margin:0 auto;
+    padding:1rem 1.5rem;
+    display:flex; justify-content:space-between; align-items:center;
+}
+.logo-text {
+    font-family:'Syne',sans-serif;
+    font-size:1.6rem; font-weight:800;
+    letter-spacing:-1px;
+    color: #a5b4fc;
+    text-shadow: 0 0 30px rgba(109,124,255,0.6), 0 0 60px rgba(167,139,250,0.3);
+}
+.nav-badge {
+    font-size:.75rem; font-weight:600;
+    background:rgba(109,124,255,0.12);
+    border:1px solid rgba(109,124,255,0.25);
+    color:#a5b4fc; padding:.3rem .8rem; border-radius:999px;
+}
+
+.hero {
+    position:relative; overflow:hidden;
+    padding:5rem 1.5rem 4rem;
+    text-align:center;
+}
+.hero-glow {
+    position:absolute; top:-120px; left:50%; transform:translateX(-50%);
+    width:700px; height:400px;
+    background: radial-gradient(ellipse, rgba(109,124,255,0.18) 0%, transparent 70%);
+    pointer-events:none;
+}
+.hero-tag {
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:rgba(109,124,255,0.1); border:1px solid rgba(109,124,255,0.2);
+    color:#a5b4fc; font-size:.8rem; font-weight:600;
+    padding:.4rem 1rem; border-radius:999px; margin-bottom:1.5rem;
+}
+.hero-tag .dot { width:6px; height:6px; border-radius:50%; background:#6d7cff; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+.hero-title {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(2.2rem,5vw,4rem);
+    font-weight:800; letter-spacing:-2px;
+    line-height:1.1; margin-bottom:1rem;
+}
+.hero-title span {
+    color: #a5b4fc;
+    text-shadow: 0 0 40px rgba(109,124,255,0.5), 0 0 80px rgba(167,139,250,0.25);
+}
+.hero-sub {
+    color:var(--muted); max-width:560px; margin:0 auto 2.5rem;
+    font-size:1.05rem; line-height:1.7;
+}
+
+.stats-row {
+    display:flex; justify-content:center; gap:2rem; flex-wrap:wrap;
+    margin-bottom:2rem;
+}
+.stat-item { text-align:center; }
+.stat-num {
+    font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;
+    color: #a5b4fc;
+    text-shadow: 0 0 20px rgba(109,124,255,0.5);
+}
+.stat-label { color:var(--muted); font-size:.8rem; margin-top:.2rem; }
+
+.container { max-width:1320px; margin:0 auto; padding:0 1.5rem 4rem; position:relative; z-index:1; }
+
+.search-area { margin-bottom:2.5rem; }
+.search-wrapper { max-width:680px; margin:0 auto; position:relative; }
+.search-icon { position:absolute; left:1.2rem; top:50%; transform:translateY(-50%); color:var(--muted); }
+.search-input {
+    width:100%; padding:1rem 1rem 1rem 3.2rem;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--border); border-radius:14px;
+    color:var(--text); font-size:1rem; font-family:'DM Sans',sans-serif;
+    outline:none; transition:.25s;
+}
+.search-input::placeholder { color:var(--muted); }
+.search-input:focus {
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(109,124,255,0.15), 0 8px 32px rgba(109,124,255,0.12);
+}
+
+.filter-row {
+    display:flex; gap:.75rem; flex-wrap:wrap;
+    margin-bottom:2rem; align-items:center;
+}
+.filter-label { color:var(--muted); font-size:.85rem; margin-right:.25rem; }
+.filter-btn {
+    padding:.45rem 1rem; border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface); color:var(--muted);
+    font-size:.82rem; font-weight:500; cursor:pointer;
+    transition:.2s; font-family:'DM Sans',sans-serif;
+}
+.filter-btn:hover { border-color:rgba(109,124,255,0.4); color:var(--text); }
+.filter-btn.active {
+    background:rgba(109,124,255,0.15);
+    border-color:rgba(109,124,255,0.45);
+    color:#a5b4fc;
+}
+.compare-bar {
+    margin-left:auto; display:flex; align-items:center; gap:.75rem;
+}
+.compare-count {
+    font-size:.82rem; color:var(--muted);
+    background:rgba(109,124,255,0.1); border:1px solid rgba(109,124,255,0.2);
+    padding:.3rem .8rem; border-radius:999px; color:#a5b4fc;
+    display:none;
+}
+.compare-count.visible { display:block; }
+.compare-go-btn {
+    padding:.45rem 1.1rem; border-radius:999px;
+    background:linear-gradient(135deg,#6d7cff,#5360ff);
+    border:none; color:white; font-size:.82rem; font-weight:600;
+    cursor:pointer; transition:.2s; display:none;
+    font-family:'DM Sans',sans-serif;
+}
+.compare-go-btn.visible { display:block; }
+.compare-go-btn:hover { box-shadow:0 6px 20px rgba(83,96,255,0.4); transform:translateY(-1px); }
+
+.products-section { margin-bottom:3rem; }
+.products-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px,1fr));
+    gap:1.25rem;
+}
+@media(min-width:1100px){ .products-grid{ grid-template-columns:repeat(5,1fr); } }
+
+.product-card {
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--card-r);
+    overflow:hidden;
+    transition:all .3s ease;
+    cursor:pointer;
+}
+.product-card:hover {
+    transform:translateY(-5px);
+    border-color:rgba(109,124,255,0.35);
+    box-shadow:0 16px 48px rgba(0,0,0,0.45), 0 0 24px rgba(109,124,255,0.1);
+}
+.product-card.compare-selected {
+    border-color:rgba(109,124,255,0.7);
+    box-shadow:0 0 0 2px rgba(109,124,255,0.3), 0 16px 48px rgba(0,0,0,0.4);
+}
+.compare-check {
+    position:absolute; top:.7rem; right:.7rem; z-index:10;
+    width:26px; height:26px; border-radius:50%;
+    background:rgba(10,10,20,0.75); border:1.5px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    transition:.2s; backdrop-filter:blur(4px);
+}
+.product-card.compare-selected .compare-check {
+    background:var(--accent); border-color:var(--accent);
+}
+.compare-check svg { opacity:.4; transition:.2s; }
+.product-card.compare-selected .compare-check svg { opacity:1; }
+
+.product-image {
+    width:100%; height:190px; object-fit:cover;
+    transition:.3s;
+}
+.product-card:hover .product-image { transform:scale(1.03); }
+
+.product-content { padding:1.1rem; }
+.product-category {
+    font-size:.7rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--muted); margin-bottom:.4rem;
+}
+.product-name {
+    font-family:'Syne',sans-serif;
+    font-size:.98rem; font-weight:700; margin-bottom:.35rem; color:var(--text);
+    line-height:1.3;
+}
+.product-seller {
+    font-size:.78rem; color:var(--muted); margin-bottom:.7rem;
+    display:flex; align-items:center; gap:.3rem;
+}
+.seller-stars { color:#fbbf24; font-size:.75rem; }
+
+.risk-badge {
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.3rem .75rem; border-radius:999px;
+    font-size:.78rem; font-weight:700; margin-bottom:.9rem;
+    border:1px solid transparent;
+}
+.risk-low  { background:rgba(74,222,128,.1); color:var(--low);  border-color:rgba(74,222,128,.2); }
+.risk-med  { background:rgba(251,191,36,.1);  color:var(--mid);  border-color:rgba(251,191,36,.2); }
+.risk-high { background:rgba(248,113,113,.1); color:var(--high); border-color:rgba(248,113,113,.2); }
+
+.risk-icon { font-size:.85rem; }
+
+.risk-bar-wrap { margin-bottom:.9rem; }
+.risk-bar-track {
+    height:4px; background:rgba(255,255,255,0.07);
+    border-radius:2px; overflow:hidden;
+}
+.risk-bar-fill {
+    height:100%; border-radius:2px;
+    transition:width .6s ease;
+}
+
+.product-footer { display:flex; justify-content:space-between; align-items:center; }
+.product-price {
+    font-family:'Syne',sans-serif;
+    font-size:1.05rem; font-weight:700; color:var(--text);
+}
+.detail-btn {
+    background:linear-gradient(135deg,#6d7cff,#5360ff);
+    color:white; border:none;
+    padding:.55rem .9rem; border-radius:10px;
+    font-size:.8rem; font-weight:600; cursor:pointer;
+    transition:.2s; font-family:'DM Sans',sans-serif;
+}
+.detail-btn:hover { box-shadow:0 6px 20px rgba(83,96,255,0.4); transform:translateY(-1px); }
+
+.pagination { display:flex; justify-content:center; align-items:center; gap:1rem; margin-top:2rem; }
+.pagination-btn {
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text); cursor:pointer; transition:.2s;
+    display:flex; align-items:center; justify-content:center;
+}
+.pagination-btn:hover:not(:disabled) { background:rgba(255,255,255,0.08); transform:translateY(-2px); }
+.pagination-btn:disabled { opacity:.3; cursor:not-allowed; }
+.pagination-text { color:var(--muted); font-size:.9rem; }
+.no-results { text-align:center; padding:4rem 0; color:var(--muted); }
+
+.info-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:28px; padding:3rem; backdrop-filter:blur(18px);
+    position:relative; overflow:hidden; margin-bottom:3rem;
+}
+.info-section::before {
+    content:''; position:absolute; top:-100px; right:-100px;
+    width:400px; height:400px;
+    background:radial-gradient(ellipse,rgba(167,139,250,0.08),transparent 70%);
+    pointer-events:none;
+}
+.info-grid {
+    display:grid; grid-template-columns:1fr;
+    gap:3rem; align-items:center;
+}
+@media(min-width:1024px){ .info-grid{ grid-template-columns:1fr 1fr; } }
+
+.info-title {
+    font-family:'Syne',sans-serif;
+    font-size:2.4rem; font-weight:800; letter-spacing:-1.5px;
+    margin-bottom:1rem; line-height:1.1;
+}
+.info-text { color:#a1a1aa; line-height:1.8; margin-bottom:1rem; font-size:.95rem; }
+.info-steps { list-style:none; margin-top:1.5rem; }
+.info-steps li {
+    display:flex; align-items:flex-start; gap:1rem;
+    margin-bottom:1.25rem;
+}
+.step-num {
+    min-width:28px; height:28px; border-radius:50%;
+    background:rgba(109,124,255,0.15); border:1px solid rgba(109,124,255,0.3);
+    color:#a5b4fc; font-size:.8rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+}
+.step-text { color:#d4d4d8; font-size:.92rem; line-height:1.5; padding-top:.2rem; }
+.step-text strong { color:white; font-weight:600; }
+
+.info-visual {
+    background:rgba(0,0,0,0.3); border:1px solid var(--border);
+    border-radius:20px; padding:2rem; min-height:360px;
+    display:flex; flex-direction:column; gap:1.2rem;
+    position:relative; overflow:hidden;
+}
+.info-visual::before {
+    content:''; position:absolute; bottom:-60px; left:-60px;
+    width:250px; height:250px;
+    background:radial-gradient(ellipse,rgba(109,124,255,0.1),transparent 70%);
+}
+.visual-label {
+    font-size:.7rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); margin-bottom:.3rem;
+}
+.visual-product-row {
+    display:flex; align-items:center; gap:.75rem;
+    background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:12px; padding:.75rem 1rem;
+}
+.visual-product-img {
+    width:42px; height:42px; border-radius:8px; object-fit:cover;
+    background:rgba(255,255,255,0.05);
+}
+.visual-product-info { flex:1; }
+.visual-product-name { font-size:.85rem; font-weight:600; margin-bottom:.2rem; }
+.visual-product-price { font-size:.75rem; color:var(--muted); }
+.visual-risk-pill {
+    font-size:.72rem; font-weight:700; padding:.25rem .65rem;
+    border-radius:999px;
+}
+.v-low  { background:rgba(74,222,128,.15); color:var(--low); }
+.v-med  { background:rgba(251,191,36,.15);  color:var(--mid); }
+.v-high { background:rgba(248,113,113,.15); color:var(--high); }
+
+.visual-ai-box {
+    background:linear-gradient(135deg,rgba(109,124,255,0.1),rgba(167,139,250,0.06));
+    border:1px solid rgba(109,124,255,0.2); border-radius:12px;
+    padding:.9rem 1rem; font-size:.82rem; color:#c4b5fd; line-height:1.6;
+    position:relative;
+}
+.visual-ai-box::before {
+    content:'🤖 AI Analizi';
+    display:block; font-size:.7rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.08em;
+    color:var(--accent); margin-bottom:.4rem;
+}
+
+.modal-overlay {
+    position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,0.75); backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center;
+    padding:1.5rem;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+    background:#0e0f14; border:1px solid rgba(255,255,255,0.1);
+    border-radius:24px; width:100%; max-width:780px;
+    max-height:88vh; overflow-y:auto;
+    transform:translateY(20px); transition:transform .3s;
+    position:relative;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-close {
+    position:absolute; top:1.2rem; right:1.2rem;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,0.07); border:1px solid var(--border);
+    color:var(--muted); cursor:pointer; font-size:1.1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:.2s; z-index:10;
+}
+.modal-close:hover { background:rgba(255,255,255,0.12); color:white; }
+
+.detail-modal-img {
+    width:100%; height:240px; object-fit:cover;
+    border-radius:20px 20px 0 0;
+}
+.detail-modal-body { padding:2rem; }
+.detail-modal-header { margin-bottom:1.5rem; }
+.detail-modal-cat {
+    font-size:.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); margin-bottom:.5rem;
+}
+.detail-modal-name {
+    font-family:'Syne',sans-serif; font-size:1.6rem;
+    font-weight:800; letter-spacing:-1px; margin-bottom:.6rem;
+}
+.detail-modal-price {
+    font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;
+    color: #a5b4fc;
+    text-shadow: 0 0 20px rgba(109,124,255,0.4);
+}
+
+.risk-gauge { margin:1.5rem 0; }
+.gauge-title {
+    font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;
+    margin-bottom:1rem; display:flex; align-items:center; gap:.5rem;
+}
+.gauge-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.gauge-item {
+    background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:12px; padding:.9rem;
+}
+.gauge-item-label { font-size:.72rem; color:var(--muted); margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.06em; }
+.gauge-item-value { font-size:1.1rem; font-weight:700; }
+.gauge-item-bar { height:3px; background:rgba(255,255,255,0.06); border-radius:2px; margin-top:.5rem; }
+.gauge-item-fill { height:100%; border-radius:2px; }
+
+.total-risk-row {
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(255,255,255,0.03); border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.2rem; margin-top:1rem;
+}
+.total-risk-label { font-size:.85rem; color:var(--muted); }
+.total-risk-value {
+    font-family:'Syne',sans-serif; font-size:2rem; font-weight:800;
+}
+
+.specs-section { margin-top:1.5rem; }
+.specs-title {
+    font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;
+    margin-bottom:.75rem;
+}
+.specs-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+.spec-row {
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(255,255,255,0.02); border:1px solid var(--border);
+    border-radius:10px; padding:.65rem .9rem; font-size:.82rem;
+}
+.spec-key { color:var(--muted); }
+.spec-val { font-weight:600; color:var(--text); }
+
+.reviews-section { margin-top:1.5rem; }
+.reviews-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:.75rem; }
+.review-item {
+    background:rgba(255,255,255,0.02); border:1px solid var(--border);
+    border-radius:12px; padding:.9rem 1rem; margin-bottom:.6rem;
+    font-size:.85rem; color:#a1a1aa; line-height:1.6;
+}
+.review-meta { font-size:.75rem; color:var(--muted); margin-bottom:.3rem; }
+.review-stars { color:#fbbf24; }
+
+.ai-section {
+    margin-top:1.5rem;
+    background:linear-gradient(135deg,rgba(109,124,255,0.08),rgba(167,139,250,0.05));
+    border:1px solid rgba(109,124,255,0.2); border-radius:16px; padding:1.25rem;
+}
+.ai-section-title {
+    font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700;
+    color:#a5b4fc; margin-bottom:.75rem;
+    display:flex; align-items:center; gap:.5rem;
+}
+.ai-content { font-size:.88rem; color:#c4b5fd; line-height:1.7; }
+.ai-loading {
+    display:flex; align-items:center; gap:.5rem;
+    color:var(--muted); font-size:.85rem;
+}
+.ai-spinner {
+    width:16px; height:16px; border-radius:50%;
+    border:2px solid rgba(109,124,255,0.2);
+    border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.compare-modal-body { padding:2rem; }
+.compare-modal-title {
+    font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800;
+    letter-spacing:-1px; margin-bottom:.5rem;
+}
+.compare-modal-sub { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+.compare-header-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem; }
+.compare-product-header {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.2rem; text-align:center;
+}
+.compare-product-img {
+    width:80px; height:60px; object-fit:cover; border-radius:8px; margin-bottom:.7rem;
+}
+.compare-product-hname {
+    font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700;
+    margin-bottom:.3rem;
+}
+.compare-product-hprice {
+    font-size:1.1rem; font-weight:700; color:var(--accent);
+}
+.compare-table { width:100%; border-collapse:collapse; margin-bottom:1.5rem; }
+.compare-table th {
+    font-size:.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--muted); padding:.6rem .5rem;
+    text-align:left; border-bottom:1px solid var(--border);
+}
+.compare-table th:not(:first-child) { text-align:center; }
+.compare-table td {
+    padding:.7rem .5rem; font-size:.85rem;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    vertical-align:middle;
+}
+.compare-table td:first-child { color:var(--muted); font-size:.8rem; }
+.compare-table td:not(:first-child) { text-align:center; font-weight:600; }
+.compare-table tr:last-child td { border-bottom:none; }
+.winner-cell { color:var(--low) !important; }
+.loser-cell  { color:var(--muted) !important; }
+.winner-icon { color:var(--low); }
+
+.compare-verdict {
+    background:linear-gradient(135deg,rgba(109,124,255,0.08),rgba(167,139,250,0.05));
+    border:1px solid rgba(109,124,255,0.2); border-radius:16px; padding:1.25rem;
+}
+.compare-verdict-title {
+    font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700;
+    color:#a5b4fc; margin-bottom:.75rem; display:flex; align-items:center; gap:.5rem;
+}
+.compare-verdict-text { font-size:.88rem; color:#c4b5fd; line-height:1.7; }
+
+.site-footer {
+    border-top:1px solid var(--border);
+    padding:2rem 1.5rem; text-align:center;
+    color:var(--muted); font-size:.82rem;
+    position:relative; z-index:1;
+}
+
+.demo-banner {
+    background: linear-gradient(135deg, rgba(109,124,255,0.12), rgba(167,139,250,0.08));
+    border: 1px solid rgba(109,124,255,0.25);
+    border-radius: 20px;
+    padding: 1.4rem 1.8rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.demo-banner-left { flex: 1; min-width: 200px; }
+.demo-banner-tag {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: #a5b4fc; margin-bottom: .35rem;
+    display: flex; align-items: center; gap: .4rem;
+}
+.demo-banner-tag .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #6d7cff; animation: pulse 2s infinite;
+}
+.demo-banner-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem;
+    font-weight: 700; color: white; margin-bottom: .25rem;
+}
+.demo-banner-sub { font-size: .82rem; color: #a1a1aa; }
+.demo-banner-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.demo-action-btn {
+    padding: .55rem 1.1rem; border-radius: 10px; font-size: .8rem;
+    font-weight: 600; cursor: pointer; transition: .2s;
+    font-family: 'DM Sans', sans-serif; border: none;
+    white-space: nowrap;
+}
+.demo-action-primary {
+    background: linear-gradient(135deg, #6d7cff, #5360ff);
+    color: white;
+}
+.demo-action-primary:hover { box-shadow: 0 6px 20px rgba(83,96,255,0.4); transform: translateY(-1px); }
+.demo-action-secondary {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: #d4d4d8;
+}
+.demo-action-secondary:hover { background: rgba(255,255,255,0.1); }
+
+.chart-modal-body { padding: 2rem; }
+.chart-modal-title {
+    font-family: 'Syne', sans-serif; font-size: 1.4rem;
+    font-weight: 800; letter-spacing: -1px; margin-bottom: .3rem;
+}
+.chart-modal-sub { color: var(--muted); font-size: .85rem; margin-bottom: 1.5rem; }
+.chart-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.chart-tab {
+    padding: .4rem 1rem; border-radius: 999px; font-size: .78rem;
+    font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    transition: .2s; font-family: 'DM Sans', sans-serif;
+}
+.chart-tab.active {
+    background: rgba(109,124,255,0.15); border-color: rgba(109,124,255,0.4);
+    color: #a5b4fc;
+}
+.chart-area {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem; position: relative;
+    overflow: hidden;
+}
+.scatter-svg { width: 100%; overflow: visible; }
+.scatter-dot {
+    cursor: pointer; transition: r .15s, opacity .15s;
+}
+.scatter-dot:hover { opacity: .85; }
+.scatter-tooltip {
+    position: absolute; background: #1a1b23;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: .6rem .9rem;
+    font-size: .78rem; color: white; pointer-events: none;
+    opacity: 0; transition: opacity .15s; z-index: 10;
+    white-space: nowrap; max-width: 200px;
+}
+.scatter-tooltip.visible { opacity: 1; }
+.chart-legend {
+    display: flex; gap: 1rem; margin-top: 1rem;
+    flex-wrap: wrap; align-items: center;
+}
+.legend-item {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .75rem; color: var(--muted);
+}
+.legend-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.chart-insights {
+    margin-top: 1.2rem; display: grid;
+    grid-template-columns: repeat(3, 1fr); gap: .75rem;
+}
+.insight-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: .85rem; text-align: center;
+}
+.insight-val {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem;
+    font-weight: 800; margin-bottom: .2rem;
+}
+.insight-label { font-size: .72rem; color: var(--muted); }
+
+@media(max-width: 768px) {
+    .chart-modal-body { padding: 1.2rem; }
+    .chart-insights { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .insight-val { font-size: 1rem; }
+    .insight-label { font-size: .65rem; }
+    .demo-banner { padding: 1.1rem 1.2rem; }
+    .demo-banner-title { font-size: .9rem; }
+    .demo-banner-sub { font-size: .78rem; }
+    .demo-action-btn { font-size: .75rem; padding: .45rem .85rem; }
+}
+
+.meto-section-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 3rem;
+    backdrop-filter: blur(18px);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 3rem;
+}
+.meto-section-wrap::before {
+    content:''; position:absolute; bottom:-80px; left:-80px;
+    width:320px; height:320px;
+    background:radial-gradient(ellipse,rgba(109,124,255,0.07),transparent 70%);
+    pointer-events:none;
+}
+.meto-wrap-title {
+    font-family:'Syne',sans-serif;
+    font-size:2.4rem; font-weight:800; letter-spacing:-1.5px;
+    margin-bottom:.5rem; line-height:1.1; color:white;
+}
+.meto-wrap-sub {
+    color:#a1a1aa; font-size:.95rem; margin-bottom:2.5rem; line-height:1.7;
+}
+.meto-block { margin-bottom:2.5rem; }
+.meto-block:last-child { margin-bottom:0; }
+.meto-block-tag {
+    font-size:.68rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); margin-bottom:.4rem;
+}
+.meto-block-title {
+    font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:700;
+    margin-bottom:1.1rem; color:white;
+}
+
+@keyframes meto-flow { to { stroke-dashoffset:-24; } }
+.meto-pipe {
+    stroke-dasharray:7 4;
+    animation: meto-flow 1.5s linear infinite;
+}
+
+@keyframes meto-bar { from{width:0} to{width:var(--tw)} }
+.meto-factor-row {
+    display:flex; align-items:center; gap:12px; margin-bottom:10px;
+}
+.meto-factor-icon {
+    width:30px; height:30px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.meto-factor-label { font-size:.82rem; color:#d4d4d8; width:160px; flex-shrink:0; }
+.meto-bar-track {
+    flex:1; height:5px; background:rgba(255,255,255,0.07); border-radius:3px; overflow:hidden;
+}
+.meto-bar-fill {
+    height:100%; border-radius:3px;
+    animation: meto-bar .9s ease both;
+}
+.meto-factor-pct { font-size:.78rem; color:var(--muted); width:28px; text-align:right; flex-shrink:0; }
+
+.meto-formula {
+    background:rgba(0,0,0,0.3);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px; padding:1.2rem 1.4rem;
+    font-family:'Courier New',monospace;
+    font-size:.82rem; line-height:2; color:#c4b5fd;
+}
+.meto-formula .hl  { color:#fbbf24; font-weight:700; }
+.meto-formula .cm  { color:#52525b; }
+.meto-formula .res { color:#f4f4f5; font-weight:700; }
+
+.meto-badge-row { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem; }
+.meto-badge {
+    font-size:.75rem; font-weight:600; padding:.35rem .9rem; border-radius:999px;
+    border:1px solid transparent;
+}
+.meto-badge-low  { background:rgba(74,222,128,.1);  color:var(--low);  border-color:rgba(74,222,128,.2); }
+.meto-badge-med  { background:rgba(251,191,36,.1);  color:var(--mid);  border-color:rgba(251,191,36,.2); }
+.meto-badge-high { background:rgba(248,113,113,.1); color:var(--high); border-color:rgba(248,113,113,.2); }
+
+@media(max-width:768px){
+    .meto-section-wrap { padding:2rem 1.2rem; border-radius:20px; }
+    .meto-wrap-title { font-size:1.8rem; }
+    .meto-factor-label { width:120px; font-size:.78rem; }
+    .meto-formula { font-size:.75rem; }
+}
+
+@media(max-width:768px) {
+    .navbar-container { padding:.85rem 1rem; }
+    .logo-text { font-size:1.3rem; }
+    .nav-badge { font-size:.68rem; padding:.25rem .65rem; }
+}
+
+@media(max-width:768px) {
+    .hero { padding:3rem 1rem 2.5rem; }
+    .hero-title { font-size:2rem; letter-spacing:-1px; }
+    .hero-sub { font-size:.92rem; margin-bottom:1.8rem; }
+    .stats-row { gap:1.2rem; }
+    .stat-num { font-size:1.4rem; }
+    .stat-label { font-size:.72rem; }
+}
+
+@media(max-width:768px) {
+    .container { padding:0 1rem 3rem; }
+}
+
+@media(max-width:768px) {
+    .search-input { font-size:.95rem; padding:.85rem .9rem .85rem 2.9rem; border-radius:12px; }
+}
+
+@media(max-width:768px) {
+    .filter-row {
+        gap:.5rem;
+        flex-wrap:wrap;
+    }
+    .filter-label { width:100%; margin-bottom:-.1rem; }
+    .filter-btn { font-size:.76rem; padding:.38rem .85rem; }
+    .compare-bar {
+        margin-left:0;
+        width:100%;
+        justify-content:flex-start;
+        margin-top:.3rem;
+    }
+}
+
+@media(max-width:768px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap:1rem;
+    }
+}
+@media(max-width:420px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:768px) {
+    .product-image { height:160px; }
+    .product-content { padding:.9rem; }
+    .product-name { font-size:.88rem; }
+    .product-description { font-size:.8rem; }
+    .risk-badge { font-size:.73rem; padding:.28rem .65rem; }
+    .product-price { font-size:.95rem; }
+    .detail-btn { font-size:.76rem; padding:.45rem .75rem; border-radius:9px; }
+}
+
+@media(max-width:768px) {
+    .info-section { padding:2rem 1.2rem; border-radius:20px; }
+    .info-title { font-size:1.8rem; letter-spacing:-1px; }
+    .info-text { font-size:.88rem; }
+    .step-text { font-size:.85rem; }
+    .info-visual { min-height:auto; padding:1.4rem; gap:.9rem; }
+    .visual-product-name { font-size:.8rem; }
+    .visual-product-price { font-size:.72rem; }
+    .visual-ai-box { font-size:.78rem; }
+}
+
+@media(max-width:768px) {
+    .modal { border-radius:20px; }
+    .modal-overlay { padding:.75rem; align-items:flex-end; }
+    .modal { max-height:92vh; border-radius:20px 20px 12px 12px; }
+    .detail-modal-img { height:180px; border-radius:16px 16px 0 0; }
+    .detail-modal-body { padding:1.25rem; }
+    .detail-modal-name { font-size:1.2rem; }
+    .detail-modal-price { font-size:1.4rem; }
+    .gauge-grid { grid-template-columns:1fr 1fr; gap:.5rem; }
+    .gauge-item { padding:.7rem; }
+    .gauge-item-label { font-size:.66rem; }
+    .gauge-item-value { font-size:.95rem; }
+    .specs-grid { grid-template-columns:1fr; }
+    .spec-row { font-size:.8rem; }
+    .total-risk-value { font-size:1.6rem; }
+    .ai-content { font-size:.83rem; }
+}
+
+@media(max-width:768px) {
+    .compare-modal-body { padding:1.25rem; }
+    .compare-modal-title { font-size:1.2rem; }
+    .compare-header-grid { grid-template-columns:1fr 1fr; gap:.6rem; }
+    .compare-product-header { padding:.9rem .7rem; }
+    .compare-product-img { width:60px; height:46px; }
+    .compare-product-hname { font-size:.78rem; }
+    .compare-product-hprice { font-size:.95rem; }
+    .compare-table { font-size:.78rem; }
+    .compare-table th, .compare-table td { padding:.5rem .4rem; }
+    .compare-verdict-text { font-size:.83rem; }
+}
+
+@media(max-width:768px) {
+    .site-footer { font-size:.75rem; padding:1.5rem 1rem; }
+}
+
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-container">
+        <div class="logo-text">RAYAKS</div>
+        <div class="nav-badge">🛡️ Risk Analiz Sistemi</div>
+    </div>
+</nav>
+
+<div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-tag"><span class="dot"></span> AI Destekli Karar Motoru</div>
+    <h1 class="hero-title">Satın almadan önce<br><span>riski hesapla.</span></h1>
+    <p class="hero-sub">Satıcı güvenilirliği, kullanıcı yorumları ve fiyat/performans oranını yapay zeka ile analiz ederek en güvenli kararı ver.</p>
+    <div class="stats-row">
+        <div class="stat-item"><div class="stat-num">105</div><div class="stat-label">Analiz Kapasitesi</div></div>
+        <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Risk Faktörü</div></div>
+        <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Demo Ürün</div></div>
+    </div>
+    <div style="font-size:.72rem;color:#52525b;margin-top:-.5rem;margin-bottom:1rem">* Simülasyon verisi — demo amaçlıdır</div>
+</div>
+
+<div class="container">
+    <div class="demo-banner">
+        <div class="demo-banner-left">
+            <div class="demo-banner-tag"><span class="dot"></span> Demo Senaryosu</div>
+            <div class="demo-banner-title">Sistemi 30 saniyede keşfet</div>
+            <div class="demo-banner-sub">Riskli ürünü güvenlisiyle karşılaştır — AI analizi sana net kararı söylesin.</div>
+        </div>
+        <div class="demo-banner-actions">
+            <button class="demo-action-btn demo-action-primary" onclick="runDemoScenario()">
+                ⚡ Demo Karşılaştır
+            </button>
+            <button class="demo-action-btn demo-action-secondary" onclick="openChartModal()">
+                📊 Risk Grafiği
+            </button>
+        </div>
+    </div>
+
+    <div class="search-area">
+        <div class="search-wrapper">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Ürün ara... (örn. NovBook, LunaPhone, NexusPad)">
+        </div>
+    </div>
+
+    <div class="filter-row">
+        <span class="filter-label">Filtre:</span>
+        <button class="filter-btn active" data-filter="all">Tümü</button>
+        <button class="filter-btn" data-filter="laptop">Laptop</button>
+        <button class="filter-btn" data-filter="phone">Telefon</button>
+        <button class="filter-btn" data-filter="tablet">Tablet</button>
+        <button class="filter-btn" data-filter="low">🟢 Düşük Risk</button>
+        <button class="filter-btn" data-filter="med">🟡 Orta Risk</button>
+        <button class="filter-btn" data-filter="high">🔴 Yüksek Risk</button>
+        <div class="compare-bar">
+            <span class="compare-count" id="compareCount">0/2 seçildi</span>
+            <button class="compare-go-btn" id="compareGoBtn">⚡ Karşılaştır</button>
+        </div>
+    </div>
+
+    <div class="products-section">
+        <div id="productsGrid" class="products-grid"></div>
+        <div id="noResults" class="no-results" style="display:none">Ürün bulunamadı.</div>
+        <div id="pagination" class="pagination" style="display:none">
+            <button id="prevBtn" class="pagination-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="pageInfo" class="pagination-text"></span>
+            <button id="nextBtn" class="pagination-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-grid">
+            <div>
+                <h2 class="info-title">Nasıl Çalışır?</h2>
+                <p class="info-text">RAYAKS, e-ticaret platformlarından gerçek zamanlı veri toplayarak çok boyutlu bir risk skoru hesaplar. Sadece fiyata bakmazsın — gerçek resmi görürsün.</p>
+                <p class="info-text">Yapay zeka destekli karar motoru, yüzlerce değişkeni saniyeler içinde analiz ederek sana net bir öneri sunar.</p>
+                <ul class="info-steps">
+                    <li>
+                        <div class="step-num">1</div>
+                        <div class="step-text"><strong>Veri Toplama:</strong> Satıcı puanı, kullanıcı yorumları, iade oranları ve fiyat geçmişi toplanır.</div>
+                    </li>
+                    <li>
+                        <div class="step-num">2</div>
+                        <div class="step-text"><strong>Risk Algoritması:</strong> 4 farklı faktör ağırlıklı olarak hesaplanır ve toplam risk skoru oluşturulur.</div>
+                    </li>
+                    <li>
+                        <div class="step-num">3</div>
+                        <div class="step-text"><strong>AI Analizi:</strong> Gemini yapay zekası tüm verileri değerlendirerek senin için kişiselleştirilmiş bir karar özeti yazar.</div>
+                    </li>
+                    <li>
+                        <div class="step-num">4</div>
+                        <div class="step-text"><strong>Karşılaştır & Karar Ver:</strong> İki ürünü yan yana karşılaştır, hangisinin daha güvenli ve değerli olduğunu anında gör.</div>
+                    </li>
+                </ul>
+            </div>
+                <div class="info-visual">
+                <div>
+                    <div class="visual-label">Analiz Örneği</div>
+                    <div class="visual-product-row">
+                        <img class="visual-product-img" src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=80&h=80&fit=crop&auto=format" alt="">
+                        <div class="visual-product-info">
+                            <div class="visual-product-name">NovBook Air S3</div>
+                            <div class="visual-product-price">₺47.999</div>
+                        </div>
+                        <span class="visual-risk-pill v-low">Risk: 18%</span>
+                    </div>
+                    <div class="visual-product-row" style="margin-top:.6rem">
+                        <img class="visual-product-img" src="https://images.unsplash.com/photo-1623126908029-58cb08a2b272?w=80&h=80&fit=crop&auto=format" alt="">
+                        <div class="visual-product-info">
+                            <div class="visual-product-name">MiniTab X10 (Bilinmeyen)</div>
+                            <div class="visual-product-price">₺2.499</div>
+                        </div>
+                        <span class="visual-risk-pill v-high">Risk: 87%</span>
+                    </div>
+                </div>
+                <div class="visual-ai-box">
+                    NovBook Air S3, yüksek satıcı güvenilirliği (%97) ve güçlü kullanıcı yorumları ile düşük riskli bir seçim. MiniTab X10 ise yüksek iade oranı (%44) ve şüpheli satıcı profili nedeniyle ciddi risk taşıyor.
+                </div>
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                    <div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.15);border-radius:8px;padding:.5rem .8rem;font-size:.75rem;color:var(--low)">✓ Satıcı Güvenilir</div>
+                    <div style="background:rgba(109,124,255,.08);border:1px solid rgba(109,124,255,.15);border-radius:8px;padding:.5rem .8rem;font-size:.75rem;color:#a5b4fc">⚡ AI Analiz Hazır</div>
+                    <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.15);border-radius:8px;padding:.5rem .8rem;font-size:.75rem;color:var(--mid)">★ 4.7 Yorum Skoru</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+<div class="meto-section-wrap">
+    <h2 class="meto-wrap-title">Metodoloji</h2>
+    <p class="meto-wrap-sub">RAYAKS'ın risk skorunu nasıl hesapladığını, hangi verileri kullandığını ve algoritmayı şeffaf biçimde incele.</p>
+
+    <div class="meto-block">
+        <div class="meto-block-tag">01 — Sistem akışı</div>
+        <div class="meto-block-title">Veriden karara: uçtan uca akış</div>
+        <svg width="100%" viewBox="0 0 680 110" style="overflow:visible">
+            <defs>
+                <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+            </defs>
+           
+            <rect x="10" y="28" width="104" height="48" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="62" y="50" text-anchor="middle" fill="#a1a1aa" font-family="Syne,sans-serif" font-size="12" font-weight="700">Veri</text>
+            <text x="62" y="66" text-anchor="middle" fill="#71717a" font-family="DM Sans,sans-serif" font-size="11">kaynakları</text>
+            
+            <rect x="148" y="28" width="104" height="48" rx="10" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+            <text x="200" y="50" text-anchor="middle" fill="#4ade80" font-family="Syne,sans-serif" font-size="12" font-weight="700">Ham Veri</text>
+            <text x="200" y="66" text-anchor="middle" fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">toplama</text>
+            
+            <rect x="288" y="28" width="104" height="48" rx="10" fill="rgba(109,124,255,0.1)" stroke="rgba(109,124,255,0.25)" stroke-width="1"/>
+            <text x="340" y="50" text-anchor="middle" fill="#a5b4fc" font-family="Syne,sans-serif" font-size="12" font-weight="700">Risk</text>
+            <text x="340" y="66" text-anchor="middle" fill="#71717a" font-family="DM Sans,sans-serif" font-size="11">motoru</text>
+            
+            <rect x="428" y="28" width="104" height="48" rx="10" fill="rgba(251,191,36,0.08)" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+            <text x="480" y="50" text-anchor="middle" fill="#fde047" font-family="Syne,sans-serif" font-size="12" font-weight="700">Risk Skoru</text>
+            <text x="480" y="66" text-anchor="middle" fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">%0 – 99</text>
+           
+            <rect x="568" y="28" width="108" height="48" rx="10" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+            <text x="622" y="50" text-anchor="middle" fill="#f87171" font-family="Syne,sans-serif" font-size="12" font-weight="700">AI Analizi</text>
+            <text x="622" y="66" text-anchor="middle" fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">karar özeti</text>
+            
+            <line class="meto-pipe" x1="114" y1="52" x2="146" y2="52" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" marker-end="url(#ma)"/>
+            <line class="meto-pipe" x1="252" y1="52" x2="286" y2="52" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" marker-end="url(#ma)" style="animation-delay:.3s"/>
+            <line class="meto-pipe" x1="392" y1="52" x2="426" y2="52" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" marker-end="url(#ma)" style="animation-delay:.6s"/>
+            <line class="meto-pipe" x1="532" y1="52" x2="566" y2="52" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" marker-end="url(#ma)" style="animation-delay:.9s"/>
+        </svg>
+    </div>
+
+    <div class="meto-block">
+        <div class="meto-block-tag">02 — Veri toplama</div>
+        <div class="meto-block-title">Hangi veriler, nasıl kullanılıyor?</div>
+        <svg width="100%" viewBox="0 0 680 170" style="overflow:visible">
+            <defs>
+                <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+            </defs>
+           
+            <rect x="10" y="16" width="140" height="36" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="80" y="38" text-anchor="middle" fill="#a1a1aa" font-family="DM Sans,sans-serif" font-size="12">E-ticaret platformu</text>
+            <rect x="10" y="64" width="140" height="36" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="80" y="86" text-anchor="middle" fill="#a1a1aa" font-family="DM Sans,sans-serif" font-size="12">Kullanıcı yorumları</text>
+            <rect x="10" y="112" width="140" height="36" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="80" y="134" text-anchor="middle" fill="#a1a1aa" font-family="DM Sans,sans-serif" font-size="12">Fiyat geçmişi</text>
+           
+            <line class="meto-pipe" x1="150" y1="34"  x2="212" y2="76"  stroke="rgba(109,124,255,0.3)" stroke-width="1.2" fill="none" marker-end="url(#mb)"/>
+            <line class="meto-pipe" x1="150" y1="82"  x2="212" y2="82"  stroke="rgba(109,124,255,0.3)" stroke-width="1.2" fill="none" marker-end="url(#mb)" style="animation-delay:.2s"/>
+            <line class="meto-pipe" x1="150" y1="130" x2="212" y2="88"  stroke="rgba(109,124,255,0.3)" stroke-width="1.2" fill="none" marker-end="url(#mb)" style="animation-delay:.4s"/>
+            
+            <rect x="215" y="56" width="108" height="52" rx="10" fill="rgba(109,124,255,0.1)" stroke="rgba(109,124,255,0.25)" stroke-width="1"/>
+            <text x="269" y="79" text-anchor="middle" fill="#a5b4fc" font-family="Syne,sans-serif" font-size="12" font-weight="700">Toplayıcı</text>
+            <text x="269" y="96" text-anchor="middle" fill="#71717a" font-family="DM Sans,sans-serif" font-size="11">normalleştirme</text>
+            
+            <line class="meto-pipe" x1="323" y1="82" x2="354" y2="82" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" marker-end="url(#mb)" style="animation-delay:.5s"/>
+            
+            <rect x="358" y="14"  width="166" height="34" rx="7" fill="rgba(74,222,128,0.08)"  stroke="rgba(74,222,128,0.2)"  stroke-width="1"/>
+            <text x="441" y="35"  text-anchor="middle" fill="#4ade80" font-family="DM Sans,sans-serif" font-size="12" font-weight="600">Satıcı güvenilirliği</text>
+            <rect x="358" y="56"  width="166" height="34" rx="7" fill="rgba(109,124,255,0.08)" stroke="rgba(109,124,255,0.2)" stroke-width="1"/>
+            <text x="441" y="77"  text-anchor="middle" fill="#a5b4fc" font-family="DM Sans,sans-serif" font-size="12" font-weight="600">Yorum skoru</text>
+            <rect x="358" y="98"  width="166" height="34" rx="7" fill="rgba(251,191,36,0.08)"  stroke="rgba(251,191,36,0.2)"  stroke-width="1"/>
+            <text x="441" y="119" text-anchor="middle" fill="#fde047" font-family="DM Sans,sans-serif" font-size="12" font-weight="600">İade oranı</text>
+            <rect x="358" y="140" width="166" height="34" rx="7" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+            <text x="441" y="161" text-anchor="middle" fill="#f87171" font-family="DM Sans,sans-serif" font-size="12" font-weight="600">Fiyat anomalisi</text>
+
+            <line x1="323" y1="82" x2="358" y2="31"  stroke="rgba(255,255,255,0.1)" stroke-width=".8" fill="none" marker-end="url(#mb)" stroke-dasharray="3 3"/>
+            <line x1="323" y1="82" x2="358" y2="73"  stroke="rgba(255,255,255,0.1)" stroke-width=".8" fill="none" marker-end="url(#mb)" stroke-dasharray="3 3"/>
+            <line x1="323" y1="82" x2="358" y2="115" stroke="rgba(255,255,255,0.1)" stroke-width=".8" fill="none" marker-end="url(#mb)" stroke-dasharray="3 3"/>
+            <line x1="323" y1="82" x2="358" y2="157" stroke="rgba(255,255,255,0.1)" stroke-width=".8" fill="none" marker-end="url(#mb)" stroke-dasharray="3 3"/>
+
+            <text x="534" y="35"  fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">→ %35 ağırlık</text>
+            <text x="534" y="77"  fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">→ %30 ağırlık</text>
+            <text x="534" y="119" fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">→ %25 ağırlık</text>
+            <text x="534" y="161" fill="#52525b" font-family="DM Sans,sans-serif" font-size="11">→ %10 ağırlık</text>
+        </svg>
+    </div>
+
+    <div class="meto-block">
+        <div class="meto-block-tag">03 — Risk algoritması</div>
+        <div class="meto-block-title">4 faktör, ağırlıklı bileşim</div>
+
+        <div class="meto-factor-row">
+            <div class="meto-factor-icon" style="background:rgba(74,222,128,0.12)">🛡️</div>
+            <div class="meto-factor-label">Satıcı güvenilirliği</div>
+            <div class="meto-bar-track">
+                <div class="meto-bar-fill" style="--tw:35%;background:#4ade80;animation-delay:.2s"></div>
+            </div>
+            <div class="meto-factor-pct">%35</div>
+        </div>
+        <div class="meto-factor-row">
+            <div class="meto-factor-icon" style="background:rgba(109,124,255,0.12)">💬</div>
+            <div class="meto-factor-label">Yorum skoru</div>
+            <div class="meto-bar-track">
+                <div class="meto-bar-fill" style="--tw:30%;background:#6d7cff;animation-delay:.35s"></div>
+            </div>
+            <div class="meto-factor-pct">%30</div>
+        </div>
+        <div class="meto-factor-row">
+            <div class="meto-factor-icon" style="background:rgba(251,191,36,0.12)">📦</div>
+            <div class="meto-factor-label">İade oranı</div>
+            <div class="meto-bar-track">
+                <div class="meto-bar-fill" style="--tw:25%;background:#fbbf24;animation-delay:.5s"></div>
+            </div>
+            <div class="meto-factor-pct">%25</div>
+        </div>
+        <div class="meto-factor-row">
+            <div class="meto-factor-icon" style="background:rgba(248,113,113,0.12)">🏷️</div>
+            <div class="meto-factor-label">Fiyat anomalisi</div>
+            <div class="meto-bar-track">
+                <div class="meto-bar-fill" style="--tw:10%;background:#f87171;animation-delay:.65s"></div>
+            </div>
+            <div class="meto-factor-pct">%10</div>
+        </div>
+    </div>
+
+    <div class="meto-block">
+        <div class="meto-block-tag">04 — Hesaplama formülü</div>
+        <div class="meto-block-title">Risk skoru nasıl hesaplanır?</div>
+        <div class="meto-formula">
+            <span class="cm">// Her faktör 0–100 arasında normalize edilir</span><br>
+            satici_r &nbsp;= (1 − (satici_puani − 1) / 4) × 100 × <span class="hl">0.35</span><br>
+            yorum_r &nbsp;= (1 − (yorum_puani − 1) / 4) &nbsp;× 100 × <span class="hl">0.30</span><br>
+            iade_r &nbsp;&nbsp;= min(iade_orani / 50, 1) &nbsp;&nbsp;&nbsp;&nbsp;× 100 × <span class="hl">0.25</span><br>
+            fiyat_r &nbsp;= fiyat_anomalisi &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× 100 × <span class="hl">0.10</span><br>
+            <br>
+            <span class="cm">// Toplam risk (maks. 99 ile sınırlandırılır)</span><br>
+            <span class="res">RISK = min(satici_r + yorum_r + iade_r + fiyat_r, 99)</span>
+        </div>
+        <div class="meto-badge-row">
+            <span class="meto-badge meto-badge-low">🟢 0–29 → Düşük Risk</span>
+            <span class="meto-badge meto-badge-med">🟡 30–64 → Orta Risk</span>
+            <span class="meto-badge meto-badge-high">🔴 65–99 → Yüksek Risk</span>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="site-footer">
+    RAYAKS · Akıllı Satın Alma Kararları için Risk Motoru &nbsp;·&nbsp; © 2026
+</div>
+
+<div class="modal-overlay" id="detailModal">
+    <div class="modal" id="detailModalContent">
+        <button class="modal-close" id="detailClose">✕</button>
+        <img id="dm-img" class="detail-modal-img" src="" alt="">
+        <div class="detail-modal-body">
+            <div class="detail-modal-header">
+                <div class="detail-modal-cat" id="dm-cat"></div>
+                <div class="detail-modal-name" id="dm-name"></div>
+                <div style="display:flex;align-items:center;gap:1rem;margin-top:.5rem">
+                    <div class="detail-modal-price" id="dm-price"></div>
+                    <span class="risk-badge" id="dm-riskbadge"></span>
+                </div>
+            </div>
+            <div class="risk-gauge">
+                <div class="gauge-title">📊 Risk Analizi <span id="dm-total-risk" style="font-size:.85rem;color:var(--muted)"></span></div>
+                <div class="gauge-grid" id="dm-gauge-grid"></div>
+                <div class="total-risk-row">
+                    <div>
+                        <div class="total-risk-label">Toplam Risk Skoru</div>
+                        <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem">4 faktörün ağırlıklı ortalaması</div>
+                    </div>
+                    <div class="total-risk-value" id="dm-total-val"></div>
+                </div>
+            </div>
+            <div class="specs-section">
+                <div class="specs-title">🔧 Teknik Özellikler</div>
+                <div class="specs-grid" id="dm-specs"></div>
+            </div>
+            <div class="reviews-section">
+                <div class="reviews-title">💬 Kullanıcı Yorumları</div>
+                <div id="dm-reviews"></div>
+            </div>
+            <div class="ai-section">
+                <div class="ai-section-title">🤖 AI Karar Analizi</div>
+                <div class="ai-content" id="dm-ai-content">
+                    <div class="ai-loading"><div class="ai-spinner"></div> Analiz yapılıyor...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="compareModal">
+    <div class="modal" style="max-width:900px">
+        <button class="modal-close" id="compareClose">✕</button>
+        <div class="compare-modal-body">
+            <div class="compare-modal-title">⚡ Ürün Karşılaştırması</div>
+            <div class="compare-modal-sub" id="compare-modal-sub"></div>
+            <div class="compare-header-grid" id="compare-header-grid"></div>
+            <table class="compare-table" id="compare-table"></table>
+            <div class="compare-verdict">
+                <div class="compare-verdict-title">🤖 AI Karar Özeti</div>
+                <div class="compare-verdict-text" id="compare-ai-text">
+                    <div class="ai-loading"><div class="ai-spinner"></div> Karşılaştırma analiz ediliyor...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="chartModal">
+    <div class="modal" style="max-width:780px">
+        <button class="modal-close" id="chartClose">✕</button>
+        <div class="chart-modal-body">
+            <div class="chart-modal-title">📊 Risk & Fiyat Haritası</div>
+            <div class="chart-modal-sub">Her nokta bir ürünü temsil eder. Sağa gidildikçe risk artar, yukarı gidildikçe fiyat yükselir.</div>
+            <div class="chart-tabs">
+                <button class="chart-tab active" data-cat="all" onclick="updateChart('all',this)">Tümü</button>
+                <button class="chart-tab" data-cat="laptop" onclick="updateChart('laptop',this)">Laptop</button>
+                <button class="chart-tab" data-cat="phone" onclick="updateChart('phone',this)">Telefon</button>
+                <button class="chart-tab" data-cat="tablet" onclick="updateChart('tablet',this)">Tablet</button>
+            </div>
+            <div class="chart-area">
+                <div class="scatter-tooltip" id="scatterTooltip"></div>
+                <svg class="scatter-svg" id="scatterSvg" viewBox="0 0 600 300"></svg>
+                <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Düşük Risk (0–29%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>Orta Risk (30–64%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Yüksek Risk (65–99%)</div>
+                    <div class="legend-item" style="margin-left:auto;font-size:.72rem;color:#52525b">● = ürün (boyut: fiyat ile orantılı)</div>
+                </div>
+            </div>
+            <div class="chart-insights" id="chartInsights"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const PRODUCTS = [
+    {
+        id:1, category:'laptop',
+        name:'NovBook Air S3 (2024)', seller:'NovTech Resmi Mağaza',
+        price:'₺47.999', priceNum:47999,
+        image:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.9, reviewScore:4.8, returnRate:3,
+        specs:{ İşlemci:'NovChip S3', RAM:'16 GB', Depolama:'512 GB SSD', Ekran:'13.6" Retina', Batarya:'18 saat', Ağırlık:'1.24 kg', İşletim:'NovOS 14', Garanti:'2 Yıl' },
+        reviews:[
+            { user:'Ahmet Y.', stars:5, text:'S3 çipi gerçekten inanılmaz hızlı. Pil ömrü de beklentimin çok üstünde.' },
+            { user:'Selin K.', stars:5, text:'Tasarımı ve hafifliği ile her yerde kullanıyorum. Kesinlikle tavsiye ederim.' },
+            { user:'Mert D.', stars:4, text:'Mükemmel laptop, tek eksiği fiyatı biraz yüksek. Fakat performans her kuruşunu hak ediyor.' }
+        ]
+    },
+    {
+        id:2, category:'laptop',
+        name:'ProBook Ultra 15 (i7)', seller:'CoreTech Türkiye',
+        price:'₺52.500', priceNum:52500,
+        image:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.7, reviewScore:4.5, returnRate:5,
+        specs:{ İşlemci:'CoreX i7-13700H', RAM:'32 GB', Depolama:'1 TB SSD', Ekran:'15.6" OLED', Batarya:'12 saat', Ağırlık:'1.86 kg', İşletim:'WinOS 11', Garanti:'2 Yıl' },
+        reviews:[
+            { user:'Burak T.', stars:5, text:'OLED ekranı göz kamaştırıcı, yazılım geliştirme için ideal bir makine.' },
+            { user:'Ceren A.', stars:4, text:'Hafif ısınma sorunu yaşadım ama genel performanstan memnunum.' },
+            { user:'Oğuz M.', stars:4, text:'Fiyatına göre güçlü bir sistem, CoreTech servis ağı güvenilir.' }
+        ]
+    },
+    {
+        id:3, category:'laptop',
+        name:'WorkPad X1 Slim', seller:'WorkTech TR',
+        price:'₺38.999', priceNum:38999,
+        image:'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.6, reviewScore:4.6, returnRate:4,
+        specs:{ İşlemci:'CoreX i5-1340P', RAM:'16 GB', Depolama:'512 GB SSD', Ekran:'14" IPS', Batarya:'15 saat', Ağırlık:'1.12 kg', İşletim:'WinOS 11 Pro', Garanti:'3 Yıl' },
+        reviews:[
+            { user:'Deniz S.', stars:5, text:'İş dünyasının en güvenilir laptopu. Sağlam yapısıyla her ortamda çalışıyor.' },
+            { user:'Gizem K.', stars:4, text:'Ekran biraz soluk kalıyor ama klavye hissi gerçekten mükemmel.' },
+            { user:'Arda B.', stars:5, text:'3 yıl garantisi harika, kurumsal kullanım için biçilmiş kaftan.' }
+        ]
+    },
+    {
+        id:4, category:'laptop',
+        name:'SlimBook Pro X (Gri)', seller:'AsiaTech Store',
+        price:'₺29.999', priceNum:29999,
+        image:'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.3, reviewScore:4.1, returnRate:9,
+        specs:{ İşlemci:'CoreX i7-1260P', RAM:'16 GB', Depolama:'1 TB SSD', Ekran:'14.2" OLED', Batarya:'11 saat', Ağırlık:'1.38 kg', İşletim:'WinOS 11', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Kemal T.', stars:4, text:'Çok ince ve şık bir tasarım. Yan kamerasına başta yadırgadım ama alışıyorsunuz.' },
+            { user:'Nilüfer A.', stars:3, text:'Servis desteğine ulaşmak zor oldu, yazılım uyum sorunları mevcut.' },
+            { user:'Sinan C.', stars:4, text:'Fiyatı düşünüldüğünde oldukça iyi bir seçenek.' }
+        ]
+    },
+    {
+        id:5, category:'laptop',
+        name:'GameForce FX-15 (144Hz)', seller:'GameZone TR',
+        price:'₺26.990', priceNum:26990,
+        image:'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.4, reviewScore:4.3, returnRate:7,
+        specs:{ İşlemci:'CoreX i5-12500H', RAM:'16 GB', Depolama:'512 GB SSD', Ekran:'15.6" 144Hz IPS', Batarya:'8 saat', Ağırlık:'2.2 kg', İşletim:'WinOS 11', Garanti:'2 Yıl' },
+        reviews:[
+            { user:'Can Y.', stars:5, text:'Oyun performansı fiyatına göre çok iyi. Soğutma sistemi gerçekten güçlü.' },
+            { user:'Melis D.', stars:4, text:'Ağır ama güçlü. Ben masaüstü yerine kullanıyorum zaten.' },
+            { user:'Emre K.', stars:4, text:'144Hz ekran oyun deneyimini tamamen farklı bir boyuta taşıyor.' }
+        ]
+    },
+    
+    {
+        id:6, category:'phone',
+        name:'LunaPhone 15 Ultra', seller:'LunaTech Resmi Mağaza',
+        price:'₺64.999', priceNum:64999,
+        image:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.9, reviewScore:4.9, returnRate:2,
+        specs:{ Çip:'LunaChip X3', RAM:'8 GB', Depolama:'256 GB', Ekran:'6.7" ProOLED', Batarya:'4500 mAh', Kamera:'48 MP + 12 MP + 12 MP', İşletim:'LunaOS 17', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Zeynep A.', stars:5, text:'Kamera kalitesi olağanüstü. ProRAW modu fotoğrafçılığı başka bir boyuta taşıdı.' },
+            { user:'Hasan T.', stars:5, text:'Titanium kasa gerçekten premium hissettiriyor, tasarım kusursuz.' },
+            { user:'İrem Y.', stars:5, text:'En iyi telefon deneyimi. Pahalı ama kesinlikle değer.' }
+        ]
+    },
+    {
+        id:7, category:'phone',
+        name:'NexusMax S24 Ultra', seller:'NexusTech Store TR',
+        price:'₺59.999', priceNum:59999,
+        image:'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.8, reviewScore:4.7, returnRate:3,
+        specs:{ Çip:'DragonCore 8 Gen 3', RAM:'12 GB', Depolama:'256 GB', Ekran:'6.8" DynamicAMOLED', Batarya:'5000 mAh', Kamera:'200 MP + 50 MP + 10 MP', İşletim:'NexusOS 14', Garanti:'2 Yıl' },
+        reviews:[
+            { user:'Tolga B.', stars:5, text:'Stylus kalemi ile not alma deneyimi gerçekten eşsiz. 200MP kamera inanılmaz.' },
+            { user:'Ayşe M.', stars:4, text:'NexusAI özellikleri gerçekten işe yarıyor, her geçen gün daha iyi.' },
+            { user:'Serkan D.', stars:5, text:'Ekosistem entegrasyonu mükemmel, diğer cihazlarımla çok uyumlu.' }
+        ]
+    },
+    {
+        id:8, category:'phone',
+        name:'SpeedX 14 Pro (Leica)', seller:'SpeedTech Türkiye',
+        price:'₺39.999', priceNum:39999,
+        image:'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.5, reviewScore:4.4, returnRate:6,
+        specs:{ Çip:'DragonCore 8 Gen 3', RAM:'16 GB', Depolama:'512 GB', Ekran:'6.73" AMOLED', Batarya:'5000 mAh', Kamera:'50 MP Pro Optik', İşletim:'SpeedOS', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Kaan R.', stars:5, text:'Pro optik kamera sistemi gerçekten profesyonel kalitede sonuçlar veriyor.' },
+            { user:'Buse A.', stars:4, text:'Yazılım arayüzü biraz şişirilmiş ama donanım performansı üst düzey.' },
+            { user:'Ferhat T.', stars:3, text:'Servis ağı biraz yetersiz, yazılım güncellemeleri geç geliyor.' }
+        ]
+    },
+    {
+        id:9, category:'phone',
+        name:'BudgetMax V12 (⚠️ Riskli)', seller:'GnlMağaza Online',
+        price:'₺22.500', priceNum:22500,
+        image:'https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=400&h=250&fit=crop&auto=format',
+        sellerRating:3.1, reviewScore:2.8, returnRate:27,
+        specs:{ Çip:'DragonCore 8 Gen 3', RAM:'12 GB', Depolama:'256 GB', Ekran:'6.82" AMOLED', Batarya:'5400 mAh', Kamera:'50 MP', İşletim:'OpenOS 14', Garanti:'6 Ay' },
+        reviews:[
+            { user:'Mustafa E.', stars:2, text:'Aldığım ürün kutusu hasarlı geldi, ürünün orijinalliğinden emin olamadım.' },
+            { user:'Rüya K.', stars:1, text:'Garanti sürecinde satıcıyla iletişim kurmak çok zor oldu.' },
+            { user:'Volkan S.', stars:3, text:'Ürün çalışıyor ama kargo çok geç geldi ve ambalaj berbattı.' }
+        ]
+    },
+    {
+        id:10, category:'phone',
+        name:'PixelView 8 Pro', seller:'TechImport Mağaza',
+        price:'₺34.999', priceNum:34999,
+        image:'images/p1.jpg',
+        sellerRating:4.0, reviewScore:4.2, returnRate:10,
+        specs:{ Çip:'BrainChip G3', RAM:'12 GB', Depolama:'256 GB', Ekran:'6.7" LTPO OLED', Batarya:'5050 mAh', Kamera:'50 MP + 48 MP', İşletim:'PureOS 14', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Pelin O.', stars:5, text:'Gece fotoğraf kalitesi muhteşem, NightMode rakipsiz bir deneyim sunuyor.' },
+            { user:'Uğur M.', stars:3, text:'İthalatçı servis desteği biraz zayıf, resmi servis yok bu dezavantaj.' },
+            { user:'Şule B.', stars:4, text:'Sade Android deneyimi harika. 7 yıl güncelleme garantisi çok değerli.' }
+        ]
+    },
+
+    {
+        id:11, category:'tablet',
+        name:'LunaPad Pro 13" S4', seller:'LunaTech Resmi Mağaza',
+        price:'₺55.999', priceNum:55999,
+        image:'https://images.unsplash.com/photo-1561154464-82e9adf32764?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.9, reviewScore:4.8, returnRate:2,
+        specs:{ Çip:'LunaChip S4', RAM:'16 GB', Depolama:'256 GB', Ekran:'13" Ultra XDR OLED', Batarya:'10 saat', Kamera:'12 MP', İşletim:'LunaPadOS 17', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Neslihan T.', stars:5, text:'XDR OLED ekranı çalışma ortamımı tamamen değiştirdi, renk doğruluğu mükemmel.' },
+            { user:'Barış K.', stars:5, text:'Pro stylus kalemi ile dijital çizim deneyimi gerçekten eşsiz.' },
+            { user:'Yağmur A.', stars:4, text:'Fiyatı yüksek ama kalite ve ekosistem bütünlüğü gerçekten üst düzey.' }
+        ]
+    },
+    {
+        id:12, category:'tablet',
+        name:'NexusPad S9 Ultra', seller:'NexusTech Store TR',
+        price:'₺42.999', priceNum:42999,
+        image:'images/t1.jpg',
+        sellerRating:4.7, reviewScore:4.5, returnRate:4,
+        specs:{ Çip:'DragonCore 8 Gen 2', RAM:'12 GB', Depolama:'256 GB', Ekran:'14.6" DynamicAMOLED', Batarya:'11200 mAh', Kamera:'13 MP', İşletim:'NexusOS 13', Garanti:'2 Yıl' },
+        reviews:[
+            { user:'Çağrı M.', stars:5, text:'14.6 inç ekran ile içerik tüketimi gerçekten başka bir boyutta.' },
+            { user:'Ebru T.', stars:4, text:'DexMode ile laptop gibi kullanabiliyorum, üretkenlik harika.' },
+            { user:'Levent A.', stars:5, text:'Nexus ekosistemiyle entegrasyonu mükemmel, tüm cihazlarım uyumlu.' }
+        ]
+    },
+    {
+        id:13, category:'tablet',
+        name:'WorkPad Tab P12', seller:'WorkTech TR',
+        price:'₺18.999', priceNum:18999,
+        image:'https://images.unsplash.com/photo-1589739900243-4b52cd9b104e?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.3, reviewScore:4.0, returnRate:8,
+        specs:{ Çip:'DragonCore 870', RAM:'8 GB', Depolama:'256 GB', Ekran:'12.6" AMOLED', Batarya:'10200 mAh', Kamera:'13 MP', İşletim:'OpenOS 12', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Hülya B.', stars:4, text:'Fiyatına göre ekran kalitesi gerçekten çok iyi, renk canlılığı hoş.' },
+            { user:'Tamer K.', stars:3, text:'Yazılım güncellemeleri çok yavaş geliyor, bu büyük dezavantaj.' },
+            { user:'Şeyma D.', stars:4, text:'Eğlence ve video izleme için ideal, üretkenlik biraz kısıtlı kalıyor.' }
+        ]
+    },
+    {
+        id:14, category:'tablet',
+        name:'AsiaPad Pro 13 (HOS 4)', seller:'AsiaTech Store',
+        price:'₺24.999', priceNum:24999,
+        image:'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=250&fit=crop&auto=format',
+        sellerRating:4.1, reviewScore:3.9, returnRate:12,
+        specs:{ Çip:'KirinCore 9000s', RAM:'12 GB', Depolama:'256 GB', Ekran:'13.2" OLED', Batarya:'10050 mAh', Kamera:'13 MP', İşletim:'HarmonyOS 4', Garanti:'1 Yıl' },
+        reviews:[
+            { user:'Onur S.', stars:3, text:'Global uygulama mağazası desteği yok, bu çok ciddi bir kısıtlama.' },
+            { user:'Fatma E.', stars:4, text:'Ekran kalitesi gerçekten güzel ancak uygulama ekosistemi yetersiz.' },
+            { user:'Murat B.', stars:3, text:'Beklentilerimi tam karşılamadı, uygulama sıkıntısı çok büyük.' }
+        ]
+    },
+    {
+        id:15, category:'tablet',
+        name:'MiniTab X10 (⚠️ Riskli)', seller:'BilinmeyenSatıcı99',
+        price:'₺2.499', priceNum:2499,
+        image:'https://images.unsplash.com/photo-1623126908029-58cb08a2b272?w=400&h=250&fit=crop&auto=format',
+        sellerRating:2.1, reviewScore:1.9, returnRate:44,
+        specs:{ Çip:'MediaCore MT6753', RAM:'3 GB', Depolama:'32 GB', Ekran:'10.1" TN LCD', Batarya:'3800 mAh', Kamera:'5 MP', İşletim:'OpenOS 9', Garanti:'Yok' },
+        reviews:[
+            { user:'Kadriye M.', stars:1, text:'Açılışta sürekli donuyor, en basit uygulamaları bile açamıyor.' },
+            { user:'Erdal T.', stars:1, text:'Sahte ürün geldi. Garanti belgesi bile gerçek değildi.' },
+            { user:'Asiye K.', stars:2, text:'Bir hafta içinde ekranı çatladı, malzeme kalitesi son derece düşük.' }
+        ]
+    }
+];
+
+function calcRisk(p) {
+
+    const sellerRisk = Math.round((1 - (p.sellerRating - 1) / 4) * 100 * 0.35);
+  
+    const reviewRisk = Math.round((1 - (p.reviewScore - 1) / 4) * 100 * 0.30);
+
+    const returnRisk = Math.round(Math.min(p.returnRate / 50, 1) * 100 * 0.25);
+
+    const avgPrice = PRODUCTS.filter(x => x.category === p.category).reduce((a,b)=>a+b.priceNum,0) / PRODUCTS.filter(x=>x.category===p.category).length;
+    const priceRatio = p.priceNum / avgPrice;
+    const priceRisk = priceRatio < 0.4 ? Math.round((0.4 - priceRatio) / 0.4 * 100 * 0.10) : 0;
+    const total = Math.min(sellerRisk + reviewRisk + returnRisk + priceRisk, 99);
+    return { sellerRisk, reviewRisk, returnRisk, priceRisk, total };
+}
+
+PRODUCTS.forEach(p => { p.risk = calcRisk(p); });
+
+let currentPage = 0;
+let filteredProducts = [...PRODUCTS];
+let activeFilter = 'all';
+let compareList = [];
+const ITEMS_PER_PAGE = 5;
+
+function riskLabel(r) {
+    if (r < 30) return 'Düşük Risk';
+    if (r < 65) return 'Orta Risk';
+    return 'Yüksek Risk';
+}
+function riskClass(r) {
+    if (r < 30) return 'risk-low';
+    if (r < 65) return 'risk-med';
+    return 'risk-high';
+}
+function riskIcon(r) {
+    if (r < 30) return '🟢';
+    if (r < 65) return '🟡';
+    return '🔴';
+}
+function riskColor(r) {
+    if (r < 30) return '#4ade80';
+    if (r < 65) return '#fbbf24';
+    return '#f87171';
+}
+
+function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    const noResults = document.getElementById('noResults');
+    const pagination = document.getElementById('pagination');
+
+    if (filteredProducts.length === 0) {
+        grid.innerHTML = '';
+        noResults.style.display = 'block';
+        pagination.style.display = 'none';
+        return;
+    }
+    noResults.style.display = 'none';
+
+    const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+    const slice = filteredProducts.slice(currentPage * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE + ITEMS_PER_PAGE);
+
+    grid.innerHTML = slice.map(p => {
+        const r = p.risk.total;
+        const isSelected = compareList.includes(p.id);
+        const barColor = riskColor(r);
+        return `
+        <div class="product-card ${isSelected ? 'compare-selected' : ''}" data-id="${p.id}">
+            <div class="compare-check" onclick="toggleCompare(event,${p.id})">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <img src="${p.image}" alt="${p.name}" class="product-image" onclick="openDetail(${p.id})">
+            <div class="product-content">
+                <div class="product-category">${p.category.toUpperCase()}</div>
+                <div class="product-name">${p.name}</div>
+                <div class="product-seller">
+                    <span class="seller-stars">★</span>
+                    <span>${p.sellerRating} · ${p.seller}</span>
+                </div>
+                <span class="risk-badge ${riskClass(r)}">
+                    <span class="risk-icon">${riskIcon(r)}</span>
+                    Risk: ${r}% · ${riskLabel(r)}
+                </span>
+                <div class="risk-bar-wrap">
+                    <div class="risk-bar-track">
+                        <div class="risk-bar-fill" style="width:${r}%;background:${barColor}"></div>
+                    </div>
+                </div>
+                <div class="product-footer">
+                    <div class="product-price">${p.price}</div>
+                    <button class="detail-btn" onclick="openDetail(${p.id})">Analizi Gör</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+
+    if (totalPages > 1) {
+        pagination.style.display = 'flex';
+        document.getElementById('pageInfo').textContent = `${currentPage + 1} / ${totalPages}`;
+        document.getElementById('prevBtn').disabled = currentPage === 0;
+        document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+    } else {
+        pagination.style.display = 'none';
+    }
+}
+
+function toggleCompare(e, id) {
+    e.stopPropagation();
+    if (compareList.includes(id)) {
+        compareList = compareList.filter(x => x !== id);
+    } else {
+        if (compareList.length >= 2) {
+            alert('Karşılaştırma için en fazla 2 ürün seçebilirsiniz.');
+            return;
+        }
+        compareList.push(id);
+    }
+    updateCompareUI();
+    renderProducts();
+}
+
+function updateCompareUI() {
+    const cnt = document.getElementById('compareCount');
+    const btn = document.getElementById('compareGoBtn');
+    cnt.textContent = `${compareList.length}/2 seçildi`;
+    cnt.classList.toggle('visible', compareList.length > 0);
+    btn.classList.toggle('visible', compareList.length === 2);
+}
+
+document.getElementById('compareGoBtn').addEventListener('click', openCompareModal);
+
+function applyFilter() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    filteredProducts = PRODUCTS.filter(p => {
+        const matchSearch = p.name.toLowerCase().includes(q) || p.seller.toLowerCase().includes(q);
+        let matchFilter = true;
+        if (activeFilter === 'laptop') matchFilter = p.category === 'laptop';
+        else if (activeFilter === 'phone') matchFilter = p.category === 'phone';
+        else if (activeFilter === 'tablet') matchFilter = p.category === 'tablet';
+        else if (activeFilter === 'low') matchFilter = p.risk.total < 30;
+        else if (activeFilter === 'med') matchFilter = p.risk.total >= 30 && p.risk.total < 65;
+        else if (activeFilter === 'high') matchFilter = p.risk.total >= 65;
+        return matchSearch && matchFilter;
+    });
+    currentPage = 0;
+    renderProducts();
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilter);
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        applyFilter();
+    });
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => { currentPage--; renderProducts(); });
+document.getElementById('nextBtn').addEventListener('click', () => { currentPage++; renderProducts(); });
+
+function openDetail(id) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+    const r = p.risk;
+
+    document.getElementById('dm-img').src = p.image;
+    document.getElementById('dm-cat').textContent = p.category.toUpperCase() + ' · ' + p.seller;
+    document.getElementById('dm-name').textContent = p.name;
+    document.getElementById('dm-price').textContent = p.price;
+
+    const badge = document.getElementById('dm-riskbadge');
+    badge.className = 'risk-badge ' + riskClass(r.total);
+    badge.textContent = `${riskIcon(r.total)} Risk: ${r.total}% · ${riskLabel(r.total)}`;
+
+    const factors = [
+        { label:'Satıcı Güvenilirliği', raw: p.sellerRating, display:`${p.sellerRating}/5`, risk: r.sellerRisk, max:35 },
+        { label:'Yorum Skoru', raw: p.reviewScore, display:`${p.reviewScore}/5`, risk: r.reviewRisk, max:30 },
+        { label:'İade Oranı', raw: p.returnRate, display:`%${p.returnRate}`, risk: r.returnRisk, max:25 },
+        { label:'Fiyat/Değer', raw:null, display: r.priceRisk === 0 ? 'Normal' : 'Şüpheli', risk: r.priceRisk, max:10 },
+    ];
+    document.getElementById('dm-gauge-grid').innerHTML = factors.map(f => {
+        const col = riskColor(f.risk / f.max * 100);
+        return `<div class="gauge-item">
+            <div class="gauge-item-label">${f.label}</div>
+            <div class="gauge-item-value" style="color:${col}">${f.display}</div>
+            <div class="gauge-item-bar">
+                <div class="gauge-item-fill" style="width:${Math.min(f.risk/f.max*100,100)}%;background:${col}"></div>
+            </div>
+        </div>`;
+    }).join('');
+
+    const tv = document.getElementById('dm-total-val');
+    tv.textContent = r.total + '%';
+    tv.style.color = riskColor(r.total);
+
+    document.getElementById('dm-specs').innerHTML = Object.entries(p.specs).map(([k,v]) => `
+        <div class="spec-row"><span class="spec-key">${k}</span><span class="spec-val">${v}</span></div>
+    `).join('');
+
+    document.getElementById('dm-reviews').innerHTML = p.reviews.map(rv => `
+        <div class="review-item">
+            <div class="review-meta"><span class="review-stars">${'★'.repeat(rv.stars)}${'☆'.repeat(5-rv.stars)}</span> · ${rv.user}</div>
+            ${rv.text}
+        </div>
+    `).join('');
+
+    document.getElementById('dm-ai-content').innerHTML = `<div class="ai-loading"><div class="ai-spinner"></div> Veriler analiz ediliyor...</div>`;
+    document.getElementById('detailModal').classList.add('open');
+
+    fetchAIAnalysis(p).then(text => {
+        typewriter(document.getElementById('dm-ai-content'), text);
+    });
+}
+
+document.getElementById('detailClose').addEventListener('click', () => {
+    document.getElementById('detailModal').classList.remove('open');
+});
+document.getElementById('detailModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('detailModal'))
+        document.getElementById('detailModal').classList.remove('open');
+});
+
+function openCompareModal() {
+    const [p1, p2] = compareList.map(id => PRODUCTS.find(p => p.id === id));
+    if (!p1 || !p2) return;
+
+    document.getElementById('compare-modal-sub').textContent = `${p1.name} vs ${p2.name}`;
+
+    document.getElementById('compare-header-grid').innerHTML = [p1, p2].map(p => `
+        <div class="compare-product-header">
+            <img class="compare-product-img" src="${p.image}" alt="${p.name}">
+            <div class="compare-product-hname">${p.name}</div>
+            <div class="compare-product-hprice">${p.price}</div>
+            <div class="risk-badge ${riskClass(p.risk.total)}" style="margin-top:.5rem;justify-content:center">
+                ${riskIcon(p.risk.total)} Risk: ${p.risk.total}%
+            </div>
+        </div>
+    `).join('');
+
+    const rows = [
+        { label:'Satıcı', v1: p1.seller, v2: p2.seller, compare:false },
+        { label:'Satıcı Puanı', v1: p1.sellerRating, v2: p2.sellerRating, compare:true, higher:'better' },
+        { label:'Yorum Skoru', v1: p1.reviewScore, v2: p2.reviewScore, compare:true, higher:'better' },
+        { label:'İade Oranı', v1:`%${p1.returnRate}`, v2:`%${p2.returnRate}`, compare:true, n1:p1.returnRate, n2:p2.returnRate, higher:'worse' },
+        { label:'Toplam Risk', v1:`${p1.risk.total}%`, v2:`${p2.risk.total}%`, compare:true, n1:p1.risk.total, n2:p2.risk.total, higher:'worse' },
+        { label:'Fiyat', v1: p1.price, v2: p2.price, compare:false },
+        ...Object.keys({...p1.specs,...p2.specs}).map(k=>({ label:k, v1:p1.specs[k]||'—', v2:p2.specs[k]||'—', compare:false }))
+    ];
+
+    document.getElementById('compare-table').innerHTML = `
+        <thead>
+            <tr>
+                <th>Özellik</th>
+                <th>${p1.name.split(' ').slice(0,3).join(' ')}</th>
+                <th>${p2.name.split(' ').slice(0,3).join(' ')}</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rows.map(row => {
+                let c1='', c2='';
+                if (row.compare) {
+                    const n1 = row.n1 !== undefined ? row.n1 : parseFloat(row.v1);
+                    const n2 = row.n2 !== undefined ? row.n2 : parseFloat(row.v2);
+                    if (!isNaN(n1) && !isNaN(n2) && n1 !== n2) {
+                        const p1Better = row.higher === 'better' ? n1 > n2 : n1 < n2;
+                        c1 = p1Better ? 'winner-cell' : 'loser-cell';
+                        c2 = p1Better ? 'loser-cell' : 'winner-cell';
+                    }
+                }
+                return `<tr>
+                    <td>${row.label}</td>
+                    <td class="${c1}">${c1==='winner-cell'?'✓ ':''}${row.v1}</td>
+                    <td class="${c2}">${c2==='winner-cell'?'✓ ':''}${row.v2}</td>
+                </tr>`;
+            }).join('')}
+        </tbody>
+    `;
+
+    document.getElementById('compare-ai-text').innerHTML = `<div class="ai-loading"><div class="ai-spinner"></div> Karşılaştırma analiz ediliyor...</div>`;
+    document.getElementById('compareModal').classList.add('open');
+
+    fetchAIComparison(p1, p2).then(text => {
+        typewriter(document.getElementById('compare-ai-text'), text);
+    });
+}
+
+document.getElementById('compareClose').addEventListener('click', () => {
+    document.getElementById('compareModal').classList.remove('open');
+});
+document.getElementById('compareModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('compareModal'))
+        document.getElementById('compareModal').classList.remove('open');
+});
+
+const GEMINI_API_KEY = 'BURAYA_API_KEY_YAPISTIR';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function callGemini(prompt) {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === 'BURAYA_API_KEY_YAPISTIR') {
+        return null; // API key girilmemiş, fallback'e düş
+    }
+    try {
+        const res = await fetch(GEMINI_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 400,
+                    candidateCount: 1
+                }
+            })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        return text ? text.trim() : null;
+    } catch(e) {
+        return null;
+    }
+}
+
+function fallbackAnalysis(p) {
+    const r = p.risk.total;
+    const sellerOk = p.sellerRating >= 4.5;
+    const reviewOk = p.reviewScore >= 4.3;
+    const returnOk = p.returnRate <= 8;
+    let verdict, sellerDetail, riskDetail, action;
+
+    if (r < 20) {
+        verdict = `${p.name}, RAYAKS analizine göre güvenli alım kategorisinde yer alıyor (Risk: %${r}).`;
+        action = `Bu ürünü gönül rahatlığıyla satın alabilirsiniz.`;
+    } else if (r < 30) {
+        verdict = `${p.name} için risk skoru %${r} ile kabul edilebilir düzeyde.`;
+        action = `Fiyat ve ihtiyaçlarınıza uygunsa güvenle tercih edebilirsiniz.`;
+    } else if (r < 50) {
+        verdict = `${p.name} orta düzeyde risk taşıyor (%${r}). Dikkatli değerlendirme önerilir.`;
+        action = `Satın almadan önce satıcı sayfasını detaylı inceleyin ve iade koşullarını kontrol edin.`;
+    } else if (r < 70) {
+        verdict = `${p.name} için risk skoru %${r} ile yüksek eşiğe yakın. Alternatif seçenekler değerlendirilebilir.`;
+        action = `Bu ürünü satın almadan önce daha güvenilir satıcıları araştırmanızı öneririz.`;
+    } else {
+        verdict = `⚠️ ${p.name} için yüksek risk tespit edildi (%${r}). Bu ürünü satın almanızı önermiyoruz.`;
+        action = `İade oranı (%${p.returnRate}) ve satıcı puanı (${p.sellerRating}/5) ciddi şekilde düşük. Başka bir satıcı veya ürün tercih edin.`;
+    }
+    if (sellerOk) sellerDetail = `Satıcı güvenilirliği ${p.sellerRating}/5 ile yüksek — sahtecilik riski minimal.`;
+    else if (p.sellerRating >= 4.0) sellerDetail = `Satıcı puanı ${p.sellerRating}/5 ile ortalama; satıcı geçmişini incelemeniz önerilir.`;
+    else sellerDetail = `Satıcı puanı ${p.sellerRating}/5 ile endişe verici — güvenilirlik sorgulanabilir.`;
+
+    if (returnOk && reviewOk) riskDetail = `İade oranı (%${p.returnRate}) ve yorum skoru (${p.reviewScore}/5) olumlu sinyaller veriyor.`;
+    else if (!returnOk && !reviewOk) riskDetail = `İade oranı %${p.returnRate} ve düşük yorum skoru (${p.reviewScore}/5) ciddi kırmızı bayraklar.`;
+    else if (!returnOk) riskDetail = `İade oranı %${p.returnRate} ile normalin üzerinde — ürün beklentileri karşılamıyor olabilir.`;
+    else riskDetail = `Kullanıcı yorumları (${p.reviewScore}/5) bazı endişeleri yansıtıyor; yorumları dikkatlice okuyun.`;
+
+    return `${verdict} ${sellerDetail} ${riskDetail} ${action}`;
+}
+
+function fallbackComparison(p1, p2) {
+    const r1 = p1.risk.total, r2 = p2.risk.total;
+    const riskDiff = Math.abs(r1 - r2);
+    const winner = r1 < r2 ? p1 : r2 < r1 ? p2 : null;
+    const loser  = r1 < r2 ? p2 : r2 < r1 ? p1 : null;
+    let intro, riskComp, sellerComp, priceComp, finalVerdict;
+    if (!winner) {
+        intro = `${p1.name} ve ${p2.name} risk skorları birbirine çok yakın (%${r1} vs %${r2}).`;
+        finalVerdict = `Bu durumda fiyat ve kişisel tercihiniz belirleyici olmalı. İki ürün de benzer güvenilirlik seviyesinde.`;
+    } else {
+        intro = `RAYAKS karşılaştırma analizi tamamlandı: ${winner.name} ile ${loser.name} arasında %${riskDiff} risk farkı tespit edildi.`;
+        if (riskDiff >= 40) riskComp = `${winner.name} risk skoru %${winner.risk.total} ile belirgin biçimde daha güvenli; ${loser.name} ise %${loser.risk.total} ile yüksek risk taşıyor.`;
+        else if (riskDiff >= 20) riskComp = `${winner.name} (%${winner.risk.total}) daha düşük riskli, ${loser.name} (%${loser.risk.total}) ise orta-yüksek risk aralığında.`;
+        else riskComp = `İki ürün arasındaki risk farkı (%${riskDiff}) belirgin değil; diğer faktörler önem kazanıyor.`;
+        if (winner.sellerRating > loser.sellerRating) sellerComp = `Satıcı güvenilirliğinde de ${winner.name} öne çıkıyor: ${winner.sellerRating}/5 vs ${loser.sellerRating}/5.`;
+        else sellerComp = `Satıcı puanlarında ${loser.name} (${loser.sellerRating}/5) bu alanda ${winner.name}'e (${winner.sellerRating}/5) karşı avantajlı.`;
+        const cheaperP = p1.priceNum < p2.priceNum ? p1 : p2;
+        const expP     = p1.priceNum < p2.priceNum ? p2 : p1;
+        if (cheaperP.id === winner.id) priceComp = `Hem daha uygun fiyatlı (${cheaperP.price} vs ${expP.price}) hem de daha düşük riskli olan ${winner.name} açık ara öne çıkıyor.`;
+        else priceComp = `${winner.name} daha pahalı olmasına rağmen çok daha güvenli bir alım sunuyor.`;
+        finalVerdict = `✅ RAYAKS tavsiyesi: ${winner.name} tercih edin. Satıcı güvenilirliği, iade oranı (%${winner.returnRate}) ve kullanıcı yorumları (${winner.reviewScore}/5 vs ${loser.reviewScore}/5) bütünsel olarak değerlendirildiğinde ${winner.name} açık ara daha iyi bir seçenek.`;
+    }
+    return [intro, riskComp, sellerComp, priceComp, finalVerdict].filter(Boolean).join(' ');
+}
+
+async function fetchAIAnalysis(p) {
+    const prompt = `Sen RAYAKS adlı bir e-ticaret risk analiz sisteminin Gemini AI motorusun. Aşağıdaki ürünü analiz et ve alıcıya Türkçe, net, 3-4 cümlelik bir karar özeti sun. Yalnızca analiz metnini yaz, başka hiçbir şey ekleme.
+
+Ürün: ${p.name}
+Satıcı: ${p.seller} | Satıcı Puanı: ${p.sellerRating}/5
+Fiyat: ${p.price}
+Risk Skoru: %${p.risk.total} (${p.risk.total < 30 ? 'Düşük' : p.risk.total < 65 ? 'Orta' : 'Yüksek'} Risk)
+Satıcı risk katkısı: %${p.risk.sellerRisk} | Yorum risk katkısı: %${p.risk.reviewRisk}
+İade oranı: %${p.returnRate} | Yorum skoru: ${p.reviewScore}/5
+Kullanıcı yorumları: ${p.reviews.map(r => r.text).join(' | ')}
+
+Kısa, güvenilir ve net bir analiz yaz. Rakam ve yüzde kullan.`;
+
+    const geminiResult = await callGemini(prompt);
+    return geminiResult || fallbackAnalysis(p);
+}
+
+async function fetchAIComparison(p1, p2) {
+    const prompt = `Sen RAYAKS adlı bir e-ticaret risk analiz sisteminin Gemini AI motorusun. İki ürünü karşılaştır ve hangisini alması gerektiğini Türkçe, 4-5 cümleyle açıkla. Kesin bir karar ver. Yalnızca analiz metnini yaz, başka hiçbir şey ekleme.
+
+ÜRÜN 1: ${p1.name}
+- Fiyat: ${p1.price} | Risk: %${p1.risk.total} | Satıcı: ${p1.seller} (${p1.sellerRating}/5)
+- İade oranı: %${p1.returnRate} | Yorum: ${p1.reviewScore}/5
+
+ÜRÜN 2: ${p2.name}
+- Fiyat: ${p2.price} | Risk: %${p2.risk.total} | Satıcı: ${p2.seller} (${p2.sellerRating}/5)
+- İade oranı: %${p2.returnRate} | Yorum: ${p2.reviewScore}/5
+
+Risk skoru, satıcı güvenilirliği, fiyat/değer oranı ve yorum kalitesini dikkate alarak net bir tavsiye ver. Rakam kullan.`;
+
+    const geminiResult = await callGemini(prompt);
+    return geminiResult || fallbackComparison(p1, p2);
+}
+
+function typewriter(el, text, speed = 18) {
+    el.textContent = '';
+    el.style.borderRight = '2px solid rgba(109,124,255,0.7)';
+    let i = 0;
+    const tick = setInterval(() => {
+        el.textContent += text[i++];
+        if (i >= text.length) {
+            clearInterval(tick);
+            setTimeout(() => { el.style.borderRight = 'none'; }, 500);
+        }
+    }, speed);
+}
+
+function runDemoScenario() {
+    activeFilter = 'all';
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-filter="all"]').classList.add('active');
+    document.getElementById('searchInput').value = '';
+    filteredProducts = [...PRODUCTS];
+    currentPage = 0;
+    renderProducts();
+
+    compareList = [];
+    setTimeout(() => {
+        toggleCompare({ stopPropagation:()=>{} }, 6);
+        toggleCompare({ stopPropagation:()=>{} }, 9);
+        setTimeout(() => {
+            document.querySelectorAll('.product-card').forEach(card => {
+                const id = parseInt(card.dataset.id);
+                if (id === 6 || id === 9) {
+                    card.style.transition = 'box-shadow .4s ease, transform .4s ease';
+                    card.style.transform = 'translateY(-8px)';
+                    card.style.boxShadow = '0 0 0 2px rgba(109,124,255,0.6), 0 20px 48px rgba(0,0,0,0.5)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                        card.style.boxShadow = '';
+                    }, 1200);
+                }
+            });
+            setTimeout(openCompareModal, 800);
+        }, 300);
+    }, 150);
+}
+
+let currentChartCat = 'all';
+
+function openChartModal() {
+    document.getElementById('chartModal').classList.add('open');
+    updateChart('all', document.querySelector('.chart-tab[data-cat="all"]'));
+}
+
+document.getElementById('chartClose').addEventListener('click', () => {
+    document.getElementById('chartModal').classList.remove('open');
+});
+document.getElementById('chartModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('chartModal'))
+        document.getElementById('chartModal').classList.remove('open');
+});
+
+function updateChart(cat, tabEl) {
+    currentChartCat = cat;
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    if (tabEl) tabEl.classList.add('active');
+
+    const data = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === cat);
+    drawScatter(data);
+    drawInsights(data);
+}
+
+function drawScatter(data) {
+    const svg = document.getElementById('scatterSvg');
+    const W = 600, H = 300;
+    const PAD = { top:20, right:20, bottom:40, left:60 };
+    const IW = W - PAD.left - PAD.right;
+    const IH = H - PAD.top - PAD.bottom;
+
+    const maxPrice = Math.max(...data.map(p => p.priceNum));
+    const minPrice = Math.min(...data.map(p => p.priceNum));
+
+    const xScale = r => PAD.left + (r / 99) * IW;
+    const yScale = p => PAD.top + IH - ((p - minPrice) / (maxPrice - minPrice || 1)) * IH;
+    const rScale = p => 5 + (p / maxPrice) * 9;
+
+    let html = '';
+
+    [0,25,50,75,100].forEach(v => {
+        const x = xScale(v);
+        html += `<line x1="${x}" y1="${PAD.top}" x2="${x}" y2="${PAD.top+IH}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${PAD.top+IH+16}" text-anchor="middle" fill="#52525b" font-size="10" font-family="DM Sans,sans-serif">${v}%</text>`;
+    });
+    [0,25,50,75,100].forEach(v => {
+        const price = minPrice + (v/100) * (maxPrice - minPrice);
+        const y = yScale(price);
+        html += `<line x1="${PAD.left}" y1="${y}" x2="${PAD.left+IW}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>`;
+        html += `<text x="${PAD.left-6}" y="${y+4}" text-anchor="end" fill="#52525b" font-size="10" font-family="DM Sans,sans-serif">${price>=1000?(price/1000).toFixed(0)+'K':price}₺</text>`;
+    });
+
+    html += `<text x="${PAD.left + IW/2}" y="${H-2}" text-anchor="middle" fill="#71717a" font-size="11" font-family="DM Sans,sans-serif">Risk Skoru (%)</text>`;
+    html += `<text x="12" y="${PAD.top + IH/2}" text-anchor="middle" fill="#71717a" font-size="11" font-family="DM Sans,sans-serif" transform="rotate(-90,12,${PAD.top+IH/2})">Fiyat (₺)</text>`;
+
+    html += `<rect x="${xScale(0)}" y="${PAD.top}" width="${xScale(30)-xScale(0)}" height="${IH}" fill="rgba(74,222,128,0.04)" rx="0"/>`;
+    html += `<rect x="${xScale(65)}" y="${PAD.top}" width="${xScale(99)-xScale(65)}" height="${IH}" fill="rgba(248,113,113,0.04)" rx="0"/>`;
+
+    data.forEach(p => {
+        const x = xScale(p.risk.total);
+        const y = yScale(p.priceNum);
+        const r = rScale(p.priceNum);
+        const col = p.risk.total < 30 ? '#4ade80' : p.risk.total < 65 ? '#fbbf24' : '#f87171';
+        const shortName = p.name.split(' ').slice(0,2).join(' ');
+        html += `<circle
+            class="scatter-dot"
+            cx="${x}" cy="${y}" r="${r}"
+            fill="${col}" fill-opacity="0.75"
+            stroke="${col}" stroke-width="1.5" stroke-opacity="0.9"
+            data-name="${p.name}" data-risk="${p.risk.total}"
+            data-price="${p.price}" data-seller="${p.seller}"
+            onmouseenter="showTooltip(event,this)"
+            onmouseleave="hideTooltip()"
+            onclick="openDetail(${p.id})"
+        />`;
+        if (p.risk.total < 16 || p.risk.total > 70) {
+            const anchor = x > W * .7 ? 'end' : 'start';
+            const dx = x > W * .7 ? -r-3 : r+3;
+            html += `<text x="${x+dx}" y="${y+4}" text-anchor="${anchor}" fill="#a1a1aa" font-size="9" font-family="DM Sans,sans-serif" pointer-events="none">${shortName}</text>`;
+        }
+    });
+
+    svg.innerHTML = html;
+}
+
+function showTooltip(e, el) {
+    const tip = document.getElementById('scatterTooltip');
+    tip.innerHTML = `<strong>${el.dataset.name}</strong><br>Risk: %${el.dataset.risk} · ${el.dataset.price}<br><span style="color:#71717a;font-size:.72rem">${el.dataset.seller}</span>`;
+    tip.classList.add('visible');
+    const area = el.closest('.chart-area');
+    const rect = area.getBoundingClientRect();
+    let lft = e.clientX - rect.left + 12;
+    let top = e.clientY - rect.top - 10;
+    if (lft + 200 > area.offsetWidth) lft -= 210;
+    tip.style.left = lft + 'px';
+    tip.style.top  = top + 'px';
+}
+function hideTooltip() {
+    document.getElementById('scatterTooltip').classList.remove('visible');
+}
+
+function drawInsights(data) {
+    const avgRisk  = Math.round(data.reduce((a,p) => a+p.risk.total, 0) / data.length);
+    const safeCnt  = data.filter(p => p.risk.total < 30).length;
+    const riskyCnt = data.filter(p => p.risk.total >= 65).length;
+    const safeColor  = '#4ade80';
+    const riskyColor = '#f87171';
+    const avgColor   = avgRisk < 30 ? '#4ade80' : avgRisk < 65 ? '#fbbf24' : '#f87171';
+
+    document.getElementById('chartInsights').innerHTML = `
+        <div class="insight-card">
+            <div class="insight-val" style="color:${avgColor}">%${avgRisk}</div>
+            <div class="insight-label">Ortalama Risk</div>
+        </div>
+        <div class="insight-card">
+            <div class="insight-val" style="color:${safeColor}">${safeCnt}</div>
+            <div class="insight-label">Güvenli Ürün</div>
+        </div>
+        <div class="insight-card">
+            <div class="insight-val" style="color:${riskyColor}">${riskyCnt}</div>
+            <div class="insight-label">Riskli Ürün</div>
+        </div>
+    `;
+}
+renderProducts();
+</script>
+
+</body>
+</html>
